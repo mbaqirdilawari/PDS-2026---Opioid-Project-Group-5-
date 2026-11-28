@@ -15,12 +15,11 @@ state_year = shipments.groupby(["BUYER_STATE", "year"], as_index=False)[
 ].sum()
 state_year["mme_per_capita"] = state_year["total_mme"] / state_year["population"]
 
-# Treated state: (last pre-policy year, candidate control states)
-# Candidates have similar pre-policy trends and no major opioid policy
-# change during the treated state's post-policy period.
+# Candidate control states with similar pre-policy trends.
+# Policy history is still being checked (see PR #4 discussion for sources).
 cases = {
-    "FL": (2009, ["PA", "MD", "RI", "MA"]),
-    "WA": (2011, ["MN", "NE", "ND"]),
+    "FL": (2009, ["PA", "MD", "RI", "MA", "IN", "NV"]),
+    "WA": (2011, ["MN", "NE", "ND", "IL", "OR"]),
 }
 
 os.makedirs("outputs", exist_ok=True)
