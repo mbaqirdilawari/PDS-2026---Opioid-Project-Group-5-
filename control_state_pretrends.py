@@ -59,3 +59,34 @@ for treated, (last_pre_year, controls) in cases.items():
     fig.tight_layout()
     fig.savefig(f"outputs/control_state_pretrends_{treated}.png", dpi=150)
     plt.close(fig)
+
+    # Same plot, but each state is divided by its own 2006 value,
+    # so every line starts at 1 and only growth is compared
+    base = pre[pre["year"] == 2006][["BUYER_STATE", "mme_per_capita"]]
+    base = base.rename(columns={"mme_per_capita": "mme_2006"})
+    pre = pd.merge(pre, base, on="BUYER_STATE", how="left")
+    pre["growth_since_2006"] = pre["mme_per_capita"] / pre["mme_2006"]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for state in [treated] + controls:
+        data = pre[pre["BUYER_STATE"] == state]
+        if state == treated:
+            ax.plot(
+                data["year"],
+                data["growth_since_2006"],
+                color="black",
+                linewidth=3,
+                marker="o",
+                label=f"{state} (treated)",
+            )
+        else:
+            ax.plot(data["year"], data["growth_since_2006"], marker="o", label=state)
+
+    ax.set_title(f"Pre-policy shipment growth: {treated} vs candidate controls")
+    ax.set_xlabel("Year")
+    ax.set_xticks(range(2006, last_pre_year + 1))
+    ax.set_ylabel("MME per resident relative to 2006 (2006 = 1)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(f"outputs/control_state_pretrends_{treated}_indexed.png", dpi=150)
+    plt.close(fig)
