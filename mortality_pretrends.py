@@ -2,25 +2,18 @@ import os
 
 import matplotlib.pyplot as plt
 import pandas as pd
+import statsmodels.formula.api as smf
 
 # Plot pre-policy overdose death trends for FL, WA, and candidate control states for each.
 # Hidden (suppressed) counts are between 1 and 9 deaths, so each chart is drawn
 # twice: once counting hidden counts as 1 (low) and once as 9 (high).
-# The true death rate lies between the two versions. 
+# The true death rate lies between the two versions.
 
 mortality = pd.read_parquet("mortality_county_year.parquet")
 
 
-# Two-letter codes for the states we compare, matched by state FIPS code
-states = pd.DataFrame(
-    {
-        "state_fips": ["12", "42", "24", "44", "25", "53", "27", "31", "38"],
-        "state": ["FL", "PA", "MD", "RI", "MA", "WA", "MN", "NE", "ND"],
-    }
-)
-
-# Keep only these states (an inner merge drops all other states)
-mortality = pd.merge(mortality, states, on="state_fips", how="inner", validate="m:1")
+# Two-letter state code, taken from the end of the county name ("Liberty County, FL")
+mortality["state"] = mortality["County"].str[-2:]
 
 
 # Low and high versions of the death counts
@@ -50,7 +43,6 @@ cases = {
 }
 
 os.makedirs("outputs", exist_ok=True)
-
 
 
 for treated, (last_pre_year, controls) in cases.items():
@@ -102,3 +94,49 @@ for treated, (last_pre_year, controls) in cases.items():
     fig.tight_layout()
     fig.savefig(f"outputs/mortality_pretrends_{treated}.png", dpi=150)
     plt.close(fig)
+
+
+# Check all states, not only the candidates from PR #4.
+# For each state, fit a straight line through its pre-policy death rates
+# and compare its slope (change per year) with the treated state's slope.
+# Not controls: the treated states, TX (its own opioid rule in 2007) and DC.
+not_controls = ["FL", "WA", "TX", "DC"]
+
+for treated, (last_pre_year, controls) in cases.items():
+    pre = state_year[state_year["year"] <= last_pre_year]
+
+    rows = []
+    for state in sorted(pre["state"].unique()):
+        data = pre[pre["state"] == state]
+        slope_low = smf.ols("rate_low ~ year", data=data).fit().params["year"]
+        slope_high = smf.ols("rate_high ~ year", data=data).fit().params["year"]
+        gap = (data["rate_high"] - data["rate_low"]).mean()
+        rows.append(
+            {
+                "state": state,
+                "slope_low": slope_low,
+                "slope_high": slope_high,
+                "avg_gap_high_minus_low": gap,
+            }
+        )
+    slopes = pd.DataFrame(rows)
+
+    # Differences from the treated state's slope (0 means the same speed)
+    treated_row = slopes[slopes["state"] == treated]
+    slopes["diff_low"] = slopes["slope_low"] - treated_row["slope_low"].iloc[0]
+    slopes["diff_high"] = slopes["slope_high"] - treated_row["slope_high"].iloc[0]
+    slopes["abs_diff_low"] = slopes["diff_low"].abs()
+
+    ranking = slopes[~slopes["state"].isin(not_controls)]
+    ranking = ranking.sort_values("abs_diff_low")
+    ranking.to_csv(f"outputs/mortality_pretrend_ranking_{treated}.csv", index=False)
+
+    print(f"\n{treated}: pre-policy death rate slope, per year (hidden = 1 and 9):")
+    print(treated_row[["slope_low", "slope_high"]].round(2).to_string(index=False))
+    print(f"\nStates closest to {treated} (smallest slope difference first):")
+    print(
+        ranking[["state", "diff_low", "diff_high", "avg_gap_high_minus_low"]]
+        .head(10)
+        .round(2)
+        .to_string(index=False)
+    )
