@@ -36,10 +36,12 @@ state_year["rate_low"] = state_year["deaths_low"] / state_year["population"] * 1
 state_year["rate_high"] = state_year["deaths_high"] / state_year["population"] * 100000
 
 
-# Same treated states, years and candidates as control_state_pretrends.py
+# Candidates from control_state_pretrends.py (PR #4), plus the states that
+# match on both shipments and deaths in the all-states ranking below:
+# NV and IN for FL, IL for WA
 cases = {
-    "FL": (2009, ["PA", "MD", "RI", "MA"]),
-    "WA": (2011, ["MN", "NE", "ND"]),
+    "FL": (2009, ["PA", "MD", "RI", "MA", "NV", "IN"]),
+    "WA": (2011, ["MN", "NE", "ND", "IL"]),
 }
 
 os.makedirs("outputs", exist_ok=True)
