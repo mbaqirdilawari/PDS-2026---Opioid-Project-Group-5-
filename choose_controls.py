@@ -291,3 +291,52 @@ for treated, last_pre_year in cases.items():
     fig.tight_layout()
     fig.savefig(f"outputs/proposed_controls_{treated}.png", dpi=150)
     plt.close(fig)
+
+    # Charts: yearly values as dots and the fitted straight line, treated state in black
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16, 5))
+    control_colors = ["tab:blue", "tab:orange", "tab:green"]
+    panels = [
+        (ax1, ship_pre, "mme_per_capita", "ship_slope"),
+        (ax2, death_pre, "rate_low", "death_slope_low"),
+        (ax3, death_pre, "rate_high", "death_slope_high"),
+    ]
+    for i, state in enumerate([treated] + controls):
+        if state == treated:
+            color = "black"
+            width = 3
+            name = f"{state} (treated)"
+        else:
+            color = control_colors[i - 1]
+            width = 2
+            name = state
+        for ax, data, value_col, slope_col in panels:
+            state_data = data[data["state"] == state]
+            slope = slopes.loc[slopes["state"] == state, slope_col].iloc[0]
+            # The fitted line passes through the average year and average value
+            fitted = state_data[value_col].mean() + slope * (
+                state_data["year"] - state_data["year"].mean()
+            )
+            ax.scatter(state_data["year"], state_data[value_col], color=color, alpha=0.4)
+            ax.plot(
+                state_data["year"],
+                fitted,
+                color=color,
+                linewidth=width,
+                label=f"{name}: {slope:+.2f} per year",
+            )
+
+    ax1.set_title("Shipments")
+    ax1.set_ylabel("MME per resident")
+    ax2.set_title("Deaths, hidden counts set to 1 (low)")
+    ax2.set_ylabel("Overdose deaths per 100,000 residents")
+    ax3.set_title("Deaths, hidden counts set to 9 (high)")
+    ax3.set_ylabel("Overdose deaths per 100,000 residents")
+    for ax in [ax1, ax2, ax3]:
+        ax.set_xlabel("Year")
+        ax.set_xticks(range(2006, last_pre_year + 1))
+        ax.legend(fontsize=8)
+
+    fig.suptitle(f"Pre-policy trends and fitted straight lines: {treated} vs proposed control states")
+    fig.tight_layout()
+    fig.savefig(f"outputs/proposed_controls_{treated}_fitted.png", dpi=150)
+    plt.close(fig)
