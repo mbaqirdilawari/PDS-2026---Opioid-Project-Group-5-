@@ -1,0 +1,208 @@
+import os
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import statsmodels.formula.api as smf
+
+# Treated state: (first post-policy year, proposed control states)
+cases = {
+    "FL": (2010, ["MI", "PA", "AZ"]),
+    "WA": (2012, ["IL", "OR", "NC"]),
+}
+
+mortality = pd.read_parquet("mortality_county_year.parquet")
+mortality["state"] = mortality["County"].str[-2:]
+
+# Keep only the treated states and their controls, with each one's policy year
+rows = []
+for treated, (policy_year, controls) in cases.items():
+    for state in [treated] + controls:
+        rows.append({"state": state, "policy_year": policy_year})
+policy = pd.DataFrame(rows)
+
+mortality = pd.merge(mortality, policy, on="state", how="inner", validate="m:1")
+mortality["post"] = mortality["year"] >= mortality["policy_year"]
+
+# County size groups, used to fill hidden counts from similar counties
+mortality["size_group"] = "medium"
+mortality.loc[mortality["population"] < 25000, "size_group"] = "small"
+mortality.loc[mortality["population"] >= 100000, "size_group"] = "large"
+
+# Death rate of reported counties in the same state, period and size group
+reported = mortality[~mortality["count_suppressed"]]
+
+group_rates = reported.groupby(["state", "post", "size_group"], as_index=False)[
+    ["overdose_deaths", "population"]
+].sum()
+group_rates["group_rate"] = group_rates["overdose_deaths"] / group_rates["population"]
+group_rates = group_rates[["state", "post", "size_group", "group_rate"]]
+
+# Backup if a group has no reported counties: same state and period
+state_rates = reported.groupby(["state", "post"], as_index=False)[
+    ["overdose_deaths", "population"]
+].sum()
+state_rates["state_rate"] = state_rates["overdose_deaths"] / state_rates["population"]
+state_rates = state_rates[["state", "post", "state_rate"]]
+
+mortality = pd.merge(
+    mortality, group_rates, on=["state", "post", "size_group"], how="left", validate="m:1"
+)
+mortality = pd.merge(mortality, state_rates, on=["state", "post"], how="left", validate="m:1")
+mortality.loc[mortality["group_rate"].isna(), "group_rate"] = mortality["state_rate"]
+
+# Fill hidden counts, kept between 1 and 9
+hidden = mortality["count_suppressed"]
+mortality["deaths_filled"] = mortality["overdose_deaths"]
+mortality.loc[hidden, "deaths_filled"] = (
+    mortality.loc[hidden, "group_rate"] * mortality.loc[hidden, "population"]
+)
+mortality.loc[hidden & (mortality["deaths_filled"] < 1), "deaths_filled"] = 1
+mortality.loc[hidden & (mortality["deaths_filled"] > 9), "deaths_filled"] = 9
+
+# Low and high versions, for the check
+mortality["deaths_low"] = mortality["overdose_deaths"]
+mortality.loc[hidden, "deaths_low"] = 1
+mortality["deaths_high"] = mortality["overdose_deaths"]
+mortality.loc[hidden, "deaths_high"] = 9
+
+assert mortality["deaths_filled"].notna().all()
+assert mortality["deaths_filled"].between(0, mortality["deaths_high"]).all()
+
+print("Hidden counts per state, and their average filled value:")
+print(
+    mortality[hidden]
+    .groupby("state")["deaths_filled"]
+    .agg(["count", "mean"])
+    .round(2)
+)
+
+# State-level deaths per 100,000 for each year (population weighted)
+state_year = mortality.groupby(["state", "year"], as_index=False)[
+    ["deaths_filled", "deaths_low", "deaths_high", "population"]
+].sum()
+for version in ["filled", "low", "high"]:
+    state_year[f"rate_{version}"] = (
+        state_year[f"deaths_{version}"] / state_year["population"] * 100000
+    )
+
+os.makedirs("outputs", exist_ok=True)
+state_year.to_csv("outputs/mortality_state_year.csv", index=False)
+
+
+# Straight line over the years, with a 95% confidence band
+def fit_line(data, value_col):
+    model = smf.ols(f"{value_col} ~ year", data=data).fit()
+    years = pd.DataFrame({"year": range(data["year"].min(), data["year"].max() + 1)})
+    prediction = model.get_prediction(years).summary_frame(alpha=0.05)
+    years["fit"] = prediction["mean"].values
+    years["lower"] = prediction["mean_ci_lower"].values
+    years["upper"] = prediction["mean_ci_upper"].values
+    return model, years
+
+
+# Points, and the pre and post lines with their bands
+def draw_group(ax, data, value_col, policy_year, color, label):
+    pre = data[data["year"] < policy_year]
+    post = data[data["year"] >= policy_year]
+    ax.scatter(data["year"], data[value_col], color=color, alpha=0.4)
+    for part, part_label in [(pre, label), (post, None)]:
+        model, line = fit_line(part, value_col)
+        ax.plot(line["year"], line["fit"], color=color, linewidth=2, label=part_label)
+        ax.fill_between(line["year"], line["lower"], line["upper"], color=color, alpha=0.2)
+
+
+# Change in level at the policy year, and change in yearly slope
+def jump_and_slope_change(data, value_col, policy_year):
+    pre = data[data["year"] < policy_year]
+    post = data[data["year"] >= policy_year]
+    pre_model = smf.ols(f"{value_col} ~ year", data=pre).fit()
+    post_model = smf.ols(f"{value_col} ~ year", data=post).fit()
+    pre_value = pre_model.params["Intercept"] + pre_model.params["year"] * policy_year
+    post_value = post_model.params["Intercept"] + post_model.params["year"] * policy_year
+    jump = post_value - pre_value
+    slope_change = post_model.params["year"] - pre_model.params["year"]
+    return jump, slope_change
+
+
+def plot_prepost(state_year, value_col, ylabel, treated, policy_year, filename):
+    data = state_year[state_year["state"] == treated]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    draw_group(ax, data, value_col, policy_year, "black", treated)
+    ax.axvline(policy_year - 0.5, color="gray", linestyle="--")
+    ax.set_title(f"{treated}: before and after the policy")
+    ax.set_xlabel("Year")
+    ax.set_ylabel(ylabel)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(filename, dpi=150)
+    plt.close(fig)
+
+
+def plot_did(state_year, value_col, ylabel, treated, controls, policy_year, filename):
+    treated_data = state_year[state_year["state"] == treated]
+    control_data = state_year[state_year["state"].isin(controls)]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    draw_group(ax, treated_data, value_col, policy_year, "black", treated)
+    draw_group(
+        ax, control_data, value_col, policy_year, "tab:blue", "Controls: " + ", ".join(controls)
+    )
+    ax.axvline(policy_year - 0.5, color="gray", linestyle="--")
+    ax.set_title(f"{treated} vs control states: difference-in-differences")
+    ax.set_xlabel("Year")
+    ax.set_ylabel(ylabel)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(filename, dpi=150)
+    plt.close(fig)
+
+
+ylabel = "Overdose deaths per 100,000 residents"
+results = []
+
+for treated, (policy_year, controls) in cases.items():
+    for version in ["filled", "low", "high"]:
+        value_col = f"rate_{version}"
+        if version == "filled":
+            ending = ""
+        else:
+            ending = f"_{version}"
+
+        plot_prepost(
+            state_year,
+            value_col,
+            ylabel,
+            treated,
+            policy_year,
+            f"outputs/mortality_prepost_{treated}{ending}.png",
+        )
+        plot_did(
+            state_year,
+            value_col,
+            ylabel,
+            treated,
+            controls,
+            policy_year,
+            f"outputs/mortality_did_{treated}{ending}.png",
+        )
+
+        treated_data = state_year[state_year["state"] == treated]
+        control_data = state_year[state_year["state"].isin(controls)]
+        treated_jump, treated_slope = jump_and_slope_change(treated_data, value_col, policy_year)
+        control_jump, control_slope = jump_and_slope_change(control_data, value_col, policy_year)
+        results.append(
+            {
+                "treated": treated,
+                "hidden_counts": version,
+                "treated_jump": treated_jump,
+                "control_jump": control_jump,
+                "did_jump": treated_jump - control_jump,
+                "treated_slope_change": treated_slope,
+                "control_slope_change": control_slope,
+                "did_slope_change": treated_slope - control_slope,
+            }
+        )
+
+results = pd.DataFrame(results)
+results.to_csv("outputs/mortality_did_results.csv", index=False)
+print("\nDifference-in-differences, deaths per 100,000:")
+print(results.round(2).to_string(index=False))
