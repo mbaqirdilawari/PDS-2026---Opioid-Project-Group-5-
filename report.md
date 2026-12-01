@@ -1,5 +1,9 @@
 # Estimating the Impact of Opioid Control Policies in Florida and Washington
 
+**Stakeholder:** 
+
+This memo is written for the Director of a state Department of Health that is deciding whether to adopt opioid prescribing regulations similar to those introduced in Florida in 2010 and Washington in 2012. The Director has a public health background and is familiar with basic statistics, but is not a data scientist, and is mainly interested in whether these policies reduced opioid shipments and overdose deaths.
+
 ## Executive Summary
 In this project we are examining the changes in opioid shipments and all-drug overdose mortality following Florida's 2010 and Washington's 2012 policy changes. We use data from 2006 through 2015, and compare each treated state with three control states with similar pre-policy trends in opioid shipments and overdose mortality, policy-history, and the extent of mortality suppression. These control states are Michigan, Pennsylvania, and Arizona for Florida and Illinois, Oregon, and North Carolina for Washington.
 
