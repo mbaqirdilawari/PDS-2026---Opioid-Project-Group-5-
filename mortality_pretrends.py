@@ -41,7 +41,7 @@ state_year["rate_high"] = state_year["deaths_high"] / state_year["population"] *
 # NV and IN for FL, IL for WA
 cases = {
     "FL": (2009, ["PA", "MD", "RI", "MA", "NV", "IN"]),
-    "WA": (2011, ["MN", "NE", "ND", "IL"]),
+    "WA": (2011, ["MN", "NE", "ND", "IL", "OR"]),
 }
 
 os.makedirs("outputs", exist_ok=True)
