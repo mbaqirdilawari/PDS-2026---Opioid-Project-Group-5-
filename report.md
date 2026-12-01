@@ -10,6 +10,21 @@
 We measure opioid prescriptions using the Washington Post's release of the DEA's ARCOS database, which records every shipment of prescription opioids in the US. We kept sales to pharmacies, hospitals and practitioners, which are the places that supply patients, and dropped manufacturers, distributors and research labs. Shipments to addiction treatment centers and central fill pharmacies were set aside and used only in a robustness check. We converted every shipment to morphine milligram equivalents (MME), so different opioids can be added together, and summed them for each county and year from 2006 to 2015. Alaska is excluded.
 
 ### Overdose Deaths
+We measure overdose mortality using county-level data from the CDC WONDER mortality database for 2006 to 2015. The outcome is the number of drug overdose deaths of all four intents (unintentional, suicide, homicide and undetermined), requested as a single combined total for each county and year. These figures cover overdoses from all drugs and are not limited to opioids. As with the shipment data, Alaska is excluded. We dropped 22 county-years for Virginia jurisdictions whose boundaries changed during the period (Bedford city and Clifton Forge) and harmonized the county code for Oglala Lakota County, South Dakota. 
+
+Each observation in our data is one county in one year (a county-year), and the final dataset contains 31,128 county-years. 
+
+Mortality is expressed as deaths per 100,000 residents, and state-level rates are population weighted, meaning that deaths and population are summed across counties before dividing.
+
+**Suppressed death counts.** 
+
+To protect confidentiality, CDC suppresses any county-year count between 1 and 9. Zero counts and counts of 10 or more are reported, so every suppressed value is known to lie between 1 and 9. Suppression is fairly common in our study states. 
+
+37.3% of county-years in Florida and 44.9% in Washington are suppressed. However, since suppression occurs almost entirely in small counties, these county-years account for only 4.5% of Florida's population and 8.5% of Washington's.
+
+We imputed suppressed counts using counties of similar size in the same state and policy period. Counties were classified as small (under 25,000 residents), medium (25,000 to 99,999) or large (100,000 or more). For each combination of state, period (before or after the policy) and size class, we calculated the death rate among counties with reported counts, and applied that rate to the population of each suppressed county. Imputed values were bounded to the range 1 to 9. Where a group contained no reported counties, we used the state's death rate for that period. The mean imputed value per state ranges from approximately 4 to 7 deaths. Because any imputation rests on assumptions, we repeated the full analysis with all suppressed counts set to the minimum (1) and the maximum (9) possible values.
+
+As the true counts must lie between these two extremes, any conclusion that holds under both is not sensitive to how the suppressed counts are imputed.
 
 ### Population
 To compare counties of different sizes, we divide shipments by county population from the US Census Bureau's annual county estimates (2000–2010 intercensal and 2010–2019 estimates). After matching, 3,048 of 3,115 counties appear in both datasets. The counties that drop out are mostly very small rural counties with no recorded shipments. State-level values are population weighted: we add up MME and population across counties first, then divide.
@@ -17,6 +32,64 @@ To compare counties of different sizes, we divide shipments by county population
 ## Methods
 
 ### Choosing Control States
+A difference-in-differences design requires control states (i) whose outcomes followed trends similar to those of the treated state before the policy and (ii) that did not adopt comparable policies of their own during the study period.
+
+Following the project guidelines, we selected at least three control states for each treated state. We used one set of control states for both outcomes, so that the shipment and mortality results can be read together.
+
+**Pre-policy trends and suppressed counts.** 
+
+We refer to the states considered during selection as candidate states; only the three states selected for each treated state become control states.
+We compared trends over the pre-policy years (2006 to 2009 for Florida and 2006 to 2011 for Washington).
+For each candidate state, we fit a linear trend to its annual values and compared the slope with that of the treated state.
+Shipments were measured in MME per resident and mortality in deaths per 100,000 residents, the same units used in the difference-in-differences analysis.
+Because suppressed death counts cannot be recovered, we calculated each state's mortality trend twice, with all suppressed counts set to 1 (the lowest possible value) and to 9 (the highest possible value).
+The true trend lies between these two versions.
+Our initial ranking compared candidate states using only the low version.
+However, a candidate state that matches the treated state only under the assumption of few hidden deaths may not match if the actual true counts are higher, and this cannot be verified.
+We therefore adopted a stricter criterion.
+For each candidate state, we took the larger of its two slope differences (low and high), so that a candidate state ranks well only if it matches the treated state under both assumptions.
+
+**Selection procedure.** We selected control states in four steps:
+
+1. We started with all states in our data (49 states and the District of Columbia; Alaska is excluded), and removed Florida, Washington and the District of Columbia, leaving 47 states.
+2. We removed states that adopted their own opioid policies during the treated state's post-policy years (2010 to 2014 for Florida and 2012 to 2014 for Washington). 
+
+    We checked three policy types for every state:
+- the start of a prescription drug monitoring program (PDMP)
+- laws requiring prescribers to check the PDMP before prescribing
+- pain clinic laws (Horwitz et al., 2021; Rutkow et al., 2017) 
+
+    We also excluded states with other relevant changes identified by our team, such as naloxone access laws. Changes that took effect only in 2015, the final year of our data, were retained and are noted where relevant. The excluded states are listed in Table A2.
+
+3. We removed states whose mortality trend cannot be assessed reliably because a large share of their counts is suppressed, defined as an average gap of more than 5 deaths per 100,000 between the high and low versions.
+4. We ranked the remaining states separately on shipments and on mortality (1 indicating the closest match to the treated state), added the two ranks, and selected the three states with the lowest totals. Ties were broken by the smaller mortality difference. A low total requires a close match on both outcomes.
+
+**Table 1. Number of candidate states remaining after each step**
+
+| Step | Florida | Washington |
+|---|---|---|
+| States in our data | 50 | 50 |
+| Remove Florida, Washington and the District of Columbia | 47 | 47 |
+| Remove states with their own policy changes | 17 | 23 |
+| Remove states with too many suppressed death counts | 7 | 10 |
+| Select the three highest-ranked states | 3 | 3 |
+
+**Selected control states.** 
+
+For Florida, we selected **Michigan, Pennsylvania and Arizona**
+
+For Washington, **Illinois, Oregon and North Carolina**. 
+
+Tables A1a and A1b also report the full rankings.
+
+- *Michigan* has almost the same pre-policy mortality trend as Florida and the second-closest shipment trend.
+- *Pennsylvania* has the closest shipment trend and the second-closest mortality trend, with few suppressed counts. Its requirement that prescribers check the PDMP took effect in June 2015, affecting at most the final year of our data.
+- *Arizona* ranks third on shipments and fourth on mortality, with few suppressed counts.
+- *Illinois* has almost exactly the same pre-policy shipment trend as Washington (an increase of 30.4 versus 30.0 MME per resident per year) and the second-closest mortality trend. Its level of shipments is much lower than Washington's, but the difference-in-differences design compares changes rather than levels.
+- *Oregon* ranks third on both outcomes. Its PDMP began in September 2011, before Washington's policy took effect.
+- *North Carolina* ranks second on shipments and fourth on mortality.
+
+Ranking mortality by the low version alone produces the same six states, so the selection does not depend on the stricter criterion. No state matched Florida's rapid pre-policy growth in shipments, and Washington's shipments flattened after 2008 while those of every candidate state continued to rise. We discuss these in the limitations section below.
 
 ### Pre-Post and Difference-in-Differences
 
@@ -35,9 +108,148 @@ Both results are similar when shipments to addiction treatment centers are inclu
 
 ### Overdose Deaths
 
+**Florida.** 
+
+Before the policy, Florida's overdose death rate was rising by about 0.8 deaths per 100,000 residents per year, and the rates of the control states (Michigan, Pennsylvania and Arizona) were also rising, slightly more slowly. 
+
+After the policy, Florida's death rate stopped rising, while the control states' rates continued to increase. Relative to the control states, Florida's death rate fell by about 2.2 deaths per 100,000 in 2010, the first year of the policy. For each year after the policy, Florida's death rate grew by about 1.6 deaths per 100,000 less than the rates of the control states.
+
+These estimates are robust to the treatment of suppressed counts (Table 2). The change in trend is also robust to the choice of control states: replacing Arizona with North Carolina, the next-ranked state, gives a nearly identical change in trend (-1.6), although the drop in 2010 is about half as large (-1.3). We therefore regard the change in Florida's trend as the more reliable finding, and the size of the immediate drop as less certain.
+
+**Table 2. Difference-in-differences estimates for overdose deaths (deaths per 100,000 residents)**
+
+| State | Suppressed counts | Drop at the policy year | Change in yearly trend |
+|---|---|---|---|
+| Florida | Imputed | -2.2 | -1.6 |
+| Florida | Set to 1 | -2.0 | -1.6 |
+| Florida | Set to 9 | -2.0 | -1.5 |
+| Washington | Imputed | -0.4 | +0.05 |
+| Washington | Set to 1 | -0.2 | +0.1 |
+| Washington | Set to 9 | -0.7 | -0.1 |
+
+![Florida overdose deaths difference-in-differences](outputs/mortality_did_FL.png)
+
+**Washington.** 
+
+We find no clear change in overdose deaths in Washington. Relative to the control states (Illinois, Oregon and North Carolina), Washington's death rate fell slightly in 2012, by about 0.4 deaths per 100,000. The change in the yearly trend is close to zero, and its sign depends on how suppressed counts are treated (Table 2). The confidence bands for Washington and the control states overlap substantially after 2012.
+
+![Washington overdose deaths difference-in-differences](outputs/mortality_did_WA.png)
+
 ## Limitations
+
+- **All-drug overdoses.** 
+
+Our mortality data include overdoses from all drugs. Changes in deaths from other drugs may obscure or exaggerate the effect of policies aimed at prescription opioids.
+
+- **The national overdose epidemic.** 
+
+Nationally, overdose deaths involving heroin rose rapidly from 2010, and deaths involving synthetic opioids such as fentanyl from 2013 (Centers for Disease Control and Prevention [CDC], 2024). Our control states show a similar rise after 2010, so Florida's estimated effect partly reflects its departure from this national trend. Our data do not identify which drugs were involved in each death. If users substituted illicit opioids for prescription opioids, a policy could reduce shipments without a corresponding fall in deaths.
+
+- **Suppressed counts.** 
+
+Between 37% and 45% of county-years in Florida and Washington have suppressed death counts, and our imputed values are estimates. Because small counties report a count only when it reaches 10, the reported counties used for imputation may overstate death rates in small counties. Florida's results are unchanged when suppressed counts are set to 1 or to 9, but the direction of Washington's change in trend is not. CDC also considers rates based on fewer than 20 deaths unreliable, so county-level rates in small counties are noisy even where they are reported.
+
+- **Statistical precision.** 
+
+Each treated state contributes one observation per year, so the confidence bands are wide, particularly after the policy. The direction of Florida's results is clear, but their magnitude is still uncertain.
+
+- **Imperfect control states.** 
+
+No candidate state matched Florida's rapid growth in shipments before 2010. Washington's shipments began to flatten around 2008, before its rule took effect in 2012, possibly because prescribers responded to the 2010 legislation in advance. If so, part of Washington's effect occurs before our post-policy period, and our estimates understate it. The size of Florida's immediate drop in deaths also depends on the choice of control states.
+
+- **Other policies.** 
+
+We excluded control states that adopted monitoring programs, prescriber check requirements or pain clinic laws during the post-policy period, but we could not verify every type of policy, such as all naloxone access laws. Our published sources also differ on the effective dates of some laws (Horwitz et al., 2021).
+
+- **Shipments are not consumption.** 
+
+Shipment data record opioids sent to pharmacies and other providers in a county, not the quantities actually taken by its residents. We use shipments as a proxy for local opioid use, assuming that changes in shipments reflect changes in use. 
+
+- **Equal weighting of control states.** 
+
+When combining the three control states, each state contributes equally in each year, regardless of its population. As a result, a smaller state such as Arizona has as much influence on the control trend as a larger state such as Pennsylvania, so the control trend may not represent the combined population of the control states.
 
 ## Appendix: Pre-Post Comparisons
 ![Florida shipments pre-post](outputs/shipments_prepost_FL.png)
 
 ![Washington shipments pre-post](outputs/shipments_prepost_WA.png)
+
+![Florida overdose deaths pre-post](outputs/mortality_prepost_FL.png)
+
+![Washington overdose deaths pre-post](outputs/mortality_prepost_WA.png)
+
+## Appendix: Choosing Control States
+
+**Table A1a. Florida: ranking of candidate states** (differences from Florida's pre-policy slope; shipments in MME per resident per year, mortality in deaths per 100,000 per year, using the larger of the low and high differences)
+
+| State | Shipment difference | Mortality difference | Shipment rank | Mortality rank | Total | Result |
+|---|---|---|---|---|---|---|
+| Michigan | 65.5 | 0.00 | 2 | 1 | 3 | Selected |
+| Pennsylvania | 35.0 | 0.11 | 1 | 2 | 3 | Selected |
+| Arizona | 77.9 | 0.65 | 3 | 4 | 7 | Selected |
+| North Carolina | 102.8 | 0.38 | 6 | 3 | 9 | |
+| South Carolina | 93.3 | 0.71 | 5 | 6 | 11 | |
+| Connecticut | 82.0 | 1.02 | 4 | 7 | 11 | |
+| Illinois | 119.2 | 0.71 | 7 | 5 | 12 | |
+
+**Table A1b. Washington: ranking of candidate states**
+
+| State | Shipment difference | Mortality difference | Shipment rank | Mortality rank | Total | Result |
+|---|---|---|---|---|---|---|
+| Illinois | 0.4 | 0.18 | 1 | 2 | 3 | Selected |
+| Oregon | 24.5 | 0.20 | 3 | 3 | 6 | Selected |
+| North Carolina | 23.5 | 0.38 | 2 | 4 | 6 | Selected |
+| Connecticut | 34.9 | 0.17 | 7 | 1 | 8 | |
+| South Carolina | 30.8 | 0.48 | 4 | 5 | 9 | |
+| Arizona | 31.5 | 0.63 | 6 | 6 | 12 | |
+| Nevada | 31.4 | 1.22 | 5 | 10 | 15 | |
+| Michigan | 50.8 | 0.64 | 9 | 7 | 16 | |
+| Ohio | 41.4 | 0.83 | 8 | 8 | 16 | |
+| Pennsylvania | 72.4 | 1.02 | 10 | 9 | 19 | |
+
+![Florida control states: pre-policy trends and fitted lines](outputs/proposed_controls_FL_fitted.png)
+
+![Washington control states: pre-policy trends and fitted lines](outputs/proposed_controls_WA_fitted.png)
+
+**Table A2. States excluded for their own policy changes**
+
+| State | Policy change | Excluded for |
+|---|---|---|
+| Alabama | Pain clinic law, 2013 | Florida, Washington |
+| Arkansas | PDMP began May 2013 | Florida, Washington |
+| California | Naloxone access law, 2013 | Florida, Washington |
+| Delaware | PDMP began August 2012 | Florida, Washington |
+| Georgia | PDMP and pain clinic law, 2013 | Florida, Washington |
+| Hawaii | PDMP began February 2012 | Florida, Washington |
+| Kansas | PDMP began April 2011 | Florida |
+| Kentucky | Prescriber check requirement and pain clinic law, 2012 | Florida, Washington |
+| Louisiana | Prescriber check requirement, August 2014 | Florida, Washington |
+| Maine | Prescriber enrollment requirement, 2014 | Florida, Washington |
+| Maryland | PDMP began December 2013 | Florida, Washington |
+| Massachusetts | PDMP began January 2011; prescriber check requirement, December 2014 | Florida, Washington |
+| Minnesota | PDMP began April 2010 | Florida |
+| Mississippi | Pain clinic law, 2011 | Florida |
+| Montana | PDMP began October 2012 | Florida, Washington |
+| Nevada | PDMP began February 2011 | Florida |
+| New Hampshire | PDMP began October 2014 | Florida, Washington |
+| New Jersey | PDMP began January 2012 | Florida, Washington |
+| New Mexico | Prescriber check requirement, February 2013 | Florida, Washington |
+| New York | PDMP and prescriber check requirement (I-STOP), 2013 | Florida, Washington |
+| Ohio | Pain clinic law, 2011 | Florida |
+| Oregon | PDMP began September 2011 | Florida |
+| Rhode Island | PDMP began September 2012 | Florida, Washington |
+| South Dakota | PDMP began March 2012 | Florida, Washington |
+| Tennessee | Pain clinic law, 2012; prescriber check requirement, April 2013 | Florida, Washington |
+| Texas | Pain clinic law, 2010; PDMP began August 2012 | Florida, Washington |
+| Vermont | Prescriber check requirement, November 2013 | Florida, Washington |
+| West Virginia | Prescriber check requirement and pain clinic law, 2012 | Florida, Washington |
+| Wisconsin | PDMP began June 2013 | Florida, Washington |
+| Wyoming | PDMP began July 2013 | Florida, Washington |
+
+## References
+
+Horwitz, J. R., Davis, C., McClelland, L., Fordon, R., and Meara, E. (2021). The importance of data source in prescription drug monitoring program research. *Health Services Research*, 56(2), 268-274. https://pmc.ncbi.nlm.nih.gov/articles/PMC7968938
+
+Rutkow, L., Vernick, J. S., and Alexander, G. C. (2017). More states should regulate pain management clinics to promote public health. *American Journal of Public Health*, 107(2), 240-243. https://pmc.ncbi.nlm.nih.gov/articles/PMC5227936
+
+Centers for Disease Control and Prevention. (2024). Understanding the opioid overdose epidemic. https://www.cdc.gov/overdose-prevention/about/understanding-the-opioid-overdose-epidemic.html
