@@ -82,6 +82,8 @@ def plot_prepost(state_year, value_col, ylabel, treated, policy_year, filename):
 def plot_did(state_year, value_col, ylabel, treated, controls, policy_year, filename):
     treated_data = state_year[state_year["state"] == treated]
     control_data = state_year[state_year["state"].isin(controls)]
+    # One dot per year for the control group: average of the control states
+    control_data = control_data.groupby("year", as_index=False)[value_col].mean()
     fig, ax = plt.subplots(figsize=(8, 5))
     draw_group(ax, treated_data, value_col, policy_year, "black", treated)
     draw_group(
@@ -90,7 +92,7 @@ def plot_did(state_year, value_col, ylabel, treated, controls, policy_year, file
         value_col,
         policy_year,
         "tab:blue",
-        "Controls: " + ", ".join(controls),
+        "Controls (average): " + ", ".join(controls),
     )
     ax.axvline(policy_year - 0.5, color="gray", linestyle="--")
     ax.set_title(f"{treated} vs control states: opioid shipments")
