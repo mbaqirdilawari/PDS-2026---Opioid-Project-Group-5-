@@ -16,7 +16,7 @@ Washington’s results, however, were less favorable. Its fitted shipment trend 
 
 Overall, Florida's fitted trends are consistent with more favorable outcomes relative to its controls, while Washington's comparisons do not show a consistent additional benefit from the policy going into effect. The qualifications that matter for those conclusions are below, in the limitations section: no control state matched Florida's pre-policy growth in shipments, and the mortality results cover counties with 100,000 or more residents, not small rural counties.
 ## Implications for Policymakers
-Florida's fitted comparison suggests more favorable trends in opioid shipments and overdose mortality after its policy went into effect than those observed in the selected control states. Both its shipment and mortality trends reversed from increasing to decreasing, while the control-group growth slowed but remained positive. Florida's death rate fell through 2013, then rose in 2014 and 2015 to about its 2010 level. That rise is two years, and the 2015 rate was still well below an extension of Florida's pre-policy increase. The fitted slope averages over the whole post-policy period, including that rise.
+Florida's fitted comparison suggests more favorable trends in opioid shipments and overdose mortality after its policy went into effect than those observed in the selected control states. Both its shipment and mortality trends reversed from increasing to decreasing, while the control states' shipment growth slowed and their death rates kept rising. Florida's death rate fell through 2013, then rose in 2014 and 2015 to about its 2010 level. That rise is two years, and the 2015 rate was still well below an extension of Florida's pre-policy increase. The fitted slope averages over the whole post-policy period, including that rise.
 
 Washington demonstrates the importance of distinguishing a post-policy decline from a relative change in trends. Its fitted post-policy shipment decline was steeper than the control states' decline, but the controls experienced a larger downward shift from their earlier growth rate. Washington’s mortality trend became positive after 2012, and mortality growth also accelerated in the controls. The small and mixed differences between their mortality trends do not provide a consistent indication of a mortality benefit from its policy.
 
@@ -41,7 +41,7 @@ To protect confidentiality, CDC suppresses any county-year count between 1 and 9
 
 In counties with fewer than 25,000 residents in 2006, 79% of Florida's county-years and 72% of Washington's are suppressed, and three of these counties in each state are suppressed in all ten years. Estimating these counts would mean estimating most of the death series for small counties, and the entire series for some of them.
 
-We therefore study only counties that had 100,000 or more residents in 2006, in both the treated and the control states. 2006 comes before both policies, and a county's population does not depend on its death counts, so the same counties stay in the analysis every year. The 33 Florida counties hold 93% of the state's population, and the 11 Washington counties hold 83%. Fewer than 2% of their county-years are suppressed in Florida, and none in Washington. In the control states, these counties hold 65% to 96% of the population, and 1% to 8% of their county-years are suppressed (Table A4). Our mortality results therefore describe larger counties, not small rural ones. We estimate the few remaining suppressed counts from counties of similar size (see the appendix) and report the results for all counties as a check.
+We therefore study only counties that had 100,000 or more residents in 2006, in both the treated and the control states. 2006 comes before both policies, and a county's population does not depend on its death counts, so the same counties stay in the analysis every year. The 33 Florida counties hold 93% of the state's population, and the 11 Washington counties hold 83%. Fewer than 2% of their county-years are suppressed in Florida, and none in Washington. In the control states, these counties hold 65% to 96% of the population, and 1% to 8% of their county-years are suppressed (Table A1). Our mortality results therefore describe larger counties, not small rural ones. We estimate the few remaining suppressed counts from counties of similar size (see the appendix) and report the results for all counties as a check.
 
 ### Population
 To compare counties of different sizes, we divide shipments by county population from the US Census Bureau's annual county estimates (2000–2010 intercensal and 2010–2019 estimates). After matching, 3,048 of 3,115 counties appear in both datasets. The counties that drop out are mostly very small rural counties with no recorded shipments. State-level values are population weighted: we add up MME and population across counties first, then divide.
@@ -178,7 +178,7 @@ We repeat the mortality analysis with every remaining suppressed count set to 1 
 
 **Estimating suppressed counts.** We estimated suppressed counts using counties of similar size in the same state and policy period. Counties were classified as small (under 25,000 residents), medium (25,000 to 99,999) or large (100,000 or more). For each combination of state, period (before or after the policy) and size class, we calculated the death rate among counties with reported counts, and applied that rate to the population of each suppressed county. Estimated values were bounded to the range 1 to 9. Where a group contained no reported counties, we used the state's death rate for that period. The mean estimated value per state ranges from approximately 4 to 7 deaths. Because any estimate rests on assumptions, we repeated the full analysis with all suppressed counts set to the minimum (1) and the maximum (9) possible values. As the true counts must lie between these two extremes, any conclusion that holds under both is not sensitive to how the suppressed counts are estimated. In the main analysis, which uses counties with 100,000 or more residents, few counts are suppressed, so the three versions give nearly identical results (Table 1).
 
-**Table A4. Counties with 100,000 or more residents in 2006**
+**Table A1. Counties with 100,000 or more residents in 2006**
 
 | State | Number of counties | Share of state population | Share of county-years suppressed |
 |---|---|---|---|
@@ -191,7 +191,7 @@ We repeat the mortality analysis with every remaining suppressed count set to 1 
 | Oregon | 9 | 75% | 1.1% |
 | North Carolina | 25 | 65% | 6.0% |
 
-**Table A5. Counties with fewer than 25,000 residents in 2006**
+**Table A2. Counties with fewer than 25,000 residents in 2006**
 
 | State | Number of counties | Share of county-years suppressed | Counties suppressed in all ten years |
 |---|---|---|---|
@@ -231,7 +231,7 @@ For each candidate state, we took the larger of its two slope differences (low a
 - laws requiring prescribers to check the PDMP before prescribing
 - pain clinic laws (Horwitz et al., 2021; Rutkow et al., 2017)
 
-    We also excluded states with other relevant changes identified by our team, such as naloxone access laws. Changes that took effect only in 2015, the final year of our data, were retained and are noted where relevant. The excluded states are listed in Table A2.
+    We also excluded states with other relevant changes identified by our team, such as naloxone access laws. Changes that took effect only in 2015, the final year of our data, were retained and are noted where relevant. The excluded states are listed in Table A5.
 
 3. We removed states whose mortality trend cannot be assessed reliably because a large share of their counts is suppressed, defined as an average gap of more than 5 deaths per 100,000 between the high and low versions.
 4. We ranked the remaining states separately on shipments and on mortality (1 indicating the closest match to the treated state), added the two ranks, and selected the three states with the lowest totals. Ties were broken by the smaller mortality difference. A low total requires a close match on both outcomes.
@@ -257,7 +257,7 @@ For each candidate state, we took the larger of its two slope differences (low a
 
 Ranking mortality by the low version alone produces the same six states, so the selection does not depend on the stricter criterion.
 
-**Table A1a. Florida: ranking of candidate states** (differences from Florida's pre-policy slope; shipments in MME per resident per year, mortality in deaths per 100,000 per year, using the larger of the low and high differences)
+**Table A4a. Florida: ranking of candidate states** (differences from Florida's pre-policy slope; shipments in MME per resident per year, mortality in deaths per 100,000 per year, using the larger of the low and high differences)
 
 | State | Shipment difference | Mortality difference | Shipment rank | Mortality rank | Total | Result |
 |---|---|---|---|---|---|---|
@@ -269,7 +269,7 @@ Ranking mortality by the low version alone produces the same six states, so the 
 | Connecticut | 82.0 | 1.02 | 4 | 7 | 11 | |
 | Illinois | 119.2 | 0.71 | 7 | 5 | 12 | |
 
-**Table A1b. Washington: ranking of candidate states**
+**Table A4b. Washington: ranking of candidate states**
 
 | State | Shipment difference | Mortality difference | Shipment rank | Mortality rank | Total | Result |
 |---|---|---|---|---|---|---|
@@ -292,7 +292,7 @@ Ranking mortality by the low version alone produces the same six states, so the 
 
 *Figure A6. Pre-policy shipment and mortality trends for Washington and its control states, with fitted lines.*
 
-**Table A2. States excluded for their own policy changes**
+**Table A5. States excluded for their own policy changes**
 
 | State | Policy change | Excluded for |
 |---|---|---|
