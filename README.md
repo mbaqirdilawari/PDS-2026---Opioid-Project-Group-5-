@@ -7,6 +7,7 @@ Team:
 - Gaston Grant
 - Zilu Jin
 - Muhammad Baqir
+
 We estimate the effect of Florida's opioid policy (February 2010) and Washington's opioid policy (January 2012) on opioid shipments and overdose deaths, using pre-post and difference-in-differences comparisons with control states. The write-up is in `report.md`.
  
 ## Data
@@ -37,7 +38,7 @@ Run the scripts in this order. Step 1 needs the raw ARCOS file. All later steps 
 | 5 | `merge_population_sensitivity.py` | county shipments with treatment centers and population | `opioid_shipments_per_capita_with_separate.parquet` |
 | 6 | `mortality.py` | CDC mortality file, county population | `mortality_county_year.parquet`, `mortality_excluded_records.csv` |
 | 7 | `choose_controls.py` | shipments and mortality | control state rankings, funnels and charts in `outputs/` |
-| 8 | `mortality_analysis.py` | mortality | mortality pre-post and DiD charts and results in `outputs/` |
+| 8 | `mortality_analysis.py` | mortality | mortality pre-post and DiD charts and results in `outputs/`, for counties with 100,000 or more residents and for all counties |
 | 9 | `shipment_analysis.py` | shipments | shipment pre-post and DiD charts and results in `outputs/` |
  
 ## Supporting scripts
@@ -59,7 +60,8 @@ All charts and results tables are in `outputs/`:
 | Files | Contents |
 |---|---|
 | `control_funnel_*.png`, `control_ranking_*.csv`, `proposed_controls_*.png` | Control state selection |
-| `mortality_did_*.png`, `mortality_prepost_*.png`, `mortality_did_results.csv` | Overdose death results (`_low` and `_high` files set hidden counts to 1 and 9) |
+| `mortality_did_*.png`, `mortality_prepost_*.png`, `mortality_did_results.csv` | Overdose death results (`_large` files use counties with 100,000 or more residents, the others use all counties; `_low` and `_high` files set hidden counts to 1 and 9) |
 | `shipments_did_*.png`, `shipments_prepost_*.png`, `shipments_did_results.csv` | Opioid shipment results |
-| `mortality_state_year.csv` | Deaths per 100,000 by state and year |
+| `mortality_state_year.csv`, `mortality_state_year_large.csv` | Deaths per 100,000 by state and year, for all counties and for counties with 100,000 or more residents |
+| `mortality_large_counties.csv`, `mortality_small_counties.csv` | Number of large and small counties per state, the population they cover, and how many of their counts are hidden |
  
